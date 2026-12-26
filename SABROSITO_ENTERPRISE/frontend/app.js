@@ -80,15 +80,28 @@ function makeItemCode(name,branch){const base=normalizeItemName(name).replace(/[
 function guessItemCategory(name,isDrink){if(isDrink)return 'Bebidas';const n=normalizeItemName(name);if(/pollo|gallina|pecho|ala broaster|pierna|entre pierna|hamburguesa|chorizo|hotdog|carne|cerveza/.test(n))return 'Carnes y aves';if(/brocoli|col|lechuga|pepino|rocoto|cebolla|aji|kion|pimenton|ajo|tomate|maracuya|limon|papa|culantro|frejolito|zanahoria|oregano/.test(n))return 'Frutas y verduras';if(/detergente|limpia|lejia|esponja|trapo|escoba|recogedor|basura|papel higienico|guante|soda caustica|quita grasa|trapeador|destapador/.test(n))return 'Limpieza';if(/bolsa|taper|servilleta|vaso|cuchara|tenedor|mordadiente|papel hamburguesa|liga|botella|chequera/.test(n))return 'Empaques y descartables';return 'Abarrotes'}
 function parseItemsWorkbook(book){
  const mapping=[{sheet:/^PACIFICO$/i,site:'Pacífico'},{sheet:/^CHUQUITANTA\s*$/i,site:'Chuquitanta'}],out=[],warnings=[];
- for(const map of mapping){const sheetName=book.SheetNames.find(n=>map.sheet.test(n.trim()));if(!sheetName){warnings.push(`No se encontró la hoja de ${map.site}.`);continue}
-  const rows=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:''});let section='';
-  rows.forEach((row,index)=>{const left=String(row[1]??'').trim(),right=String(row[3]??'').trim();
-   if(/^INSUMOS$/i.test(left)){section='insumo';return}if(/^GASEOSAS$/i.test(right)){section='bebida';return}
-   if(left&&!/^PACIFICO$|^CHUQUITANTA$/i.test(left)&&!/^INSUMOS$/i.test(left)){out.push({name:left.replace(/\s+/g,' ').trim(),site:map.site,category:guessItemCategory(left,false),section:'Insumos',sourceSheet:sheetName,row:index+1})}
-   if(right&&!/^GASEOSAS$/i.test(right)){out.push({name:right.replace(/\s+/g,' ').trim(),site:map.site,category:guessItemCategory(right,true),section:'Bebidas',sourceSheet:sheetName,row:index+1})}
-  });
+ for(const map of mapping){
+  const sheetName=book.SheetNames.find(n=>map.sheet.test(String(n).trim()));
+  if(!sheetName){warnings.push(`No se encontró la hoja de ${map.site}.`);continue}
+  const ws=book.Sheets[sheetName];
+  if(!ws||!ws['!ref']){warnings.push(`La hoja ${map.site} está vacía o no se pudo leer.`);continue}
+  // Leer coordenadas absolutas B y D. sheet_to_json puede omitir columnas iniciales
+  // vacías y desplazar los índices cuando el rango comienza en B2/B3.
+  const range=XLSX.utils.decode_range(ws['!ref']);
+  const readCell=(r,c)=>{const cell=ws[XLSX.utils.encode_cell({r,c})];return cell==null?'':String(cell.w??cell.v??'').trim()};
+  for(let r=range.s.r;r<=range.e.r;r++){
+   const left=readCell(r,1),right=readCell(r,3);
+   if(left&&!/^(PACIFICO|CHUQUITANTA|INSUMOS)$/i.test(left)){
+    out.push({name:left.replace(/\s+/g,' ').trim(),site:map.site,category:guessItemCategory(left,false),section:'Insumos',sourceSheet:sheetName,row:r+1});
+   }
+   if(right&&!/^GASEOSAS$/i.test(right)){
+    out.push({name:right.replace(/\s+/g,' ').trim(),site:map.site,category:guessItemCategory(right,true),section:'Bebidas',sourceSheet:sheetName,row:r+1});
+   }
+  }
  }
- const unique=new Map();for(const item of out){const key=item.site+'|'+normalizeItemName(item.name);if(!unique.has(key))unique.set(key,item)}
+ const unique=new Map();
+ for(const item of out){const key=item.site+'|'+normalizeItemName(item.name);if(!unique.has(key))unique.set(key,item)}
+ if(!unique.size&&!warnings.length)warnings.push('No se encontraron nombres en las columnas B y D. Verifica que el Excel conserve las hojas y su estructura original.');
  return {items:[...unique.values()],warnings};
 }
 function showImportPreview(result,fileName){
