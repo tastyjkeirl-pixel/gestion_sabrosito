@@ -10,7 +10,7 @@ router.get('/',async(req,res,next)=>{
 router.put('/',async(req,res,next)=>{
   const state=req.body;
   if(!state||typeof state!=='object'||Array.isArray(state)) return res.status(400).json({message:'El formato de datos no es válido.'});
-  const required=['sites','items','suppliers','purchases','outputs','transfers','moves'];
+  const required=['sites','items','suppliers','purchases','outputs','transfers','moves','expenses'];
   if(!required.every(k=>Array.isArray(state[k]))) return res.status(400).json({message:'El respaldo no contiene todas las colecciones requeridas.'});
   const client=await pool.connect();
   try{
