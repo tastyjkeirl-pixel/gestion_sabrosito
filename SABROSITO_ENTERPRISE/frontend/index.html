@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plataforma de gestión empresarial de inventarios, compras y abastecimiento de Restaurante Sabrosito.">
+<title>SABROSITO | Future Ops · Gestión Empresarial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="theme-futurista.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">S<span>+</span></div><div><b>SABROSITO</b><small>FUTURE OPS · ENTERPRISE</small></div></div>
+  <div class="company"><div class="company-icon">RS</div><div><b>Restaurante Sabrosito</b><small>Administración · Operaciones</small></div><span>⌄</span></div>
+  <div class="nav-label">GENERAL</div>
+  <button class="nav active" data-page="dashboard"><i>◫</i>Resumen ejecutivo</button>
+  <div class="nav-label">GESTIÓN DE INVENTARIO</div>
+  <button class="nav" data-page="inventory"><i>▤</i>Catálogo de insumos <em id="navItems">0</em></button>
+  <button class="nav" data-page="movements"><i>⇄</i>Kardex y movimientos</button>
+  <button class="nav" data-page="outputs"><i>↗</i>Consumo y entregas</button>
+  <button class="nav" data-page="transfers"><i>⇆</i>Transferencias</button>
+  <div class="nav-label">ABASTECIMIENTO</div>
+  <button class="nav" data-page="purchases"><i>＋</i>Compras y recepciones</button>
+  <button class="nav" data-page="suppliers"><i>♧</i>Directorio de proveedores</button>
+  <div class="nav-label">CONTROL</div>
+  <button class="nav" data-page="reports"><i>▥</i>Reportes de gestión</button>
+  <button class="nav" data-page="settings"><i>⚙</i>Configuración y respaldo</button>
+  <div class="sidebar-bottom"><div class="help"><span>?</span><div><b>Centro de ayuda</b><small>Guía del sistema</small></div></div><div class="profile"><div class="profile-avatar">AD</div><div><b>Administración</b><small>Administrador</small></div><span>•••</span></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">Operaciones <span>/</span> <b id="crumb">Resumen ejecutivo</b></div><div class="top-actions"><span class="local-pill"><i></i> SABROSITO ENTERPRISE · CONECTANDO</span><span id="today"></span><div class="top-avatar">AD</div></div></header>
+<section class="content">
+  <div class="page-head"><div><div class="eyebrow">RESTAURANTE SABROSITO <span>·</span> CENTRO DE ABASTECIMIENTO</div><h1 id="pageTitle">Resumen ejecutivo</h1><p id="pageDesc">Visión general del inventario, abastecimiento y consumo operativo.</p></div><div class="head-actions"><select id="siteFilter"><option value="all">Todas las sedes</option><option>Chuquitanta</option><option>Pacífico</option></select><button class="btn btn-primary" id="primaryAction">＋ Registrar operación</button></div></div>
+  <div id="view"></div>
+</section>
+<footer><span>© 2026 Restaurante Sabrosito</span><span>Gestión de compras e inventario <b>·</b> Future Ops UI 3.1</span><span class="foot-note">Los datos se almacenan de forma centralizada en PostgreSQL</span></footer>
+</main></div>
+<div class="modal-backdrop" id="modal"><section class="modal"><header class="modal-header"><div><div class="eyebrow">GESTIÓN OPERATIVA</div><h2 id="modalTitle">Nuevo registro</h2><p id="modalDesc"></p></div><button class="close" id="closeModal">×</button></header><div id="modalContent"></div></section></div>
+<div class="toast" id="toast"></div><script src="/config.js"></script><script type="module" src="/bootstrap.js"></script>
+</body></html>
