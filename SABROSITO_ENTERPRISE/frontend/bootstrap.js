@@ -68,7 +68,7 @@ async function startApplication(fromLogin = false) {
     const remote = await request("/api/state");
     if (!remote.state) throw new Error("La base de datos no tiene el estado inicial. Revisa la migración SQL.");
     localStorage.setItem(STORAGE_KEY, JSON.stringify(remote.state));
-    window.SABROSITO_API = {request, token:()=>sessionStorage.getItem(TOKEN_KEY)};
+    window.SABROSITO_API = {request, token:()=>sessionStorage.getItem(TOKEN_KEY), file:async(path)=>{const response=await fetch(`${API}${path}`,{headers:{Authorization:`Bearer ${sessionStorage.getItem(TOKEN_KEY)}`}});if(response.status===401)throw new Error('Sesión vencida. Vuelve a iniciar sesión.');if(!response.ok)throw new Error('No se pudo descargar el comprobante.');return response.blob();}};
     document.querySelector("#sabrosito-auth")?.remove();
     await import("/app.js");
     document.documentElement.dataset.apiReady = "true";
