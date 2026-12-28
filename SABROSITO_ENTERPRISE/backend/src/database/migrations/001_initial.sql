@@ -25,3 +25,17 @@ VALUES (
   'system'
 )
 ON CONFLICT (id) DO NOTHING;
+
+
+-- Comprobantes de compras: archivos persistidos en PostgreSQL (no en el navegador).
+CREATE TABLE IF NOT EXISTS purchase_attachments (
+  id BIGSERIAL PRIMARY KEY,
+  purchase_id BIGINT NOT NULL,
+  filename TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  content BYTEA NOT NULL,
+  size_bytes BIGINT NOT NULL,
+  uploaded_by TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_purchase_attachments_purchase ON purchase_attachments(purchase_id);
